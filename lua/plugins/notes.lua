@@ -15,6 +15,24 @@ local function with_title(cmd, opts)
   end)
 end
 
+-- Ouvre la note datée du jour dans <carnet>/<subdir> (journal, todo), en la créant si besoin.
+-- `zk new --no-input -p` renvoie le chemin de la note existante sans la toucher, sinon la crée
+-- selon le groupe de .zk/config.toml (même nom de fichier et template que `zk daily`).
+local function open_today(subdir)
+  local root = vim.env.ZK_NOTEBOOK_DIR or require('zk.util').notebook_root(vim.fn.expand '%:p:h')
+  if not root then
+    vim.notify('zk : carnet introuvable ($ZK_NOTEBOOK_DIR non défini)', vim.log.levels.ERROR)
+    return
+  end
+  local res = vim.system({ 'zk', 'new', '--no-input', '--print-path', '--notebook-dir', root, vim.fs.joinpath(root, subdir) }, { text = true }):wait()
+  local path = vim.trim(res.stdout or '')
+  if res.code ~= 0 or path == '' then
+    vim.notify('zk new a échoué :\n' .. (res.stderr or ''), vim.log.levels.ERROR)
+    return
+  end
+  vim.cmd.edit(vim.fn.fnameescape(path))
+end
+
 -- Keymaps posées seulement sur les buffers Markdown qui appartiennent à un carnet zk
 local function notebook_keymaps(buf)
   local map = function(mode, keys, func, desc)
@@ -64,6 +82,20 @@ return {
     },
     { '<leader>ze', "<cmd>ZkNotes { sort = { 'modified' } }<cr>", desc = 'Ouvrir une note' },
     { '<leader>zT', '<cmd>ZkTags<cr>', desc = 'Notes par tag' },
+    {
+      '<leader>zd',
+      function()
+        open_today 'journal'
+      end,
+      desc = 'Daily du jour',
+    },
+    {
+      '<leader>zt',
+      function()
+        open_today 'todo'
+      end,
+      desc = 'Todo du jour',
+    },
     {
       '<leader>zf',
       function()
