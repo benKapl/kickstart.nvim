@@ -38,29 +38,18 @@ local function notebook_keymaps(buf)
   local map = function(mode, keys, func, desc)
     vim.keymap.set(mode, keys, func, { buffer = buf, desc = 'zk: ' .. desc })
   end
-  -- Dossier de création : celui du fichier courant, sauf dans journal/ où le groupe `daily`
-  -- de .zk/config.toml impose filename = date du jour (zk retomberait sur la note du jour
-  -- existante et insérerait un lien vers elle-même) → on crée alors à la racine du carnet.
-  local here = function()
-    local dir = vim.fn.expand '%:p:h'
-    local root = require('zk.util').notebook_root(dir)
-    local rel = root and vim.fs.relpath(root, dir)
-    if rel and (rel == 'journal' or vim.startswith(rel, 'journal/')) then
-      return root
-    end
-    return dir
-  end
+  -- Les notes non datées vont toujours à la racine du carnet. Créer depuis journal/, todo/
+  -- ou meetings/ ferait appliquer par zk le groupe du dossier (nom de fichier daté imbriqué,
+  -- template meeting/todo). Les notes datées passent par <leader>zd / <leader>zt.
+  local root = require('zk.util').notebook_root(vim.api.nvim_buf_get_name(buf))
 
-  map('n', '<leader>zN', function()
-    with_title('ZkNew', { dir = here() })
-  end, 'Nouvelle note dans ce dossier')
   map('x', '<leader>zt', function()
     vim.cmd 'normal! \27' -- quitte le mode visuel pour fixer les marques '< et '>
-    require('zk.commands').get 'ZkNewFromTitleSelection' { dir = here() }
+    require('zk.commands').get 'ZkNewFromTitleSelection' { dir = root }
   end, 'Note avec la sélection pour titre')
   map('x', '<leader>zc', function()
     vim.cmd 'normal! \27' -- quitte le mode visuel pour fixer les marques '< et '>
-    with_title('ZkNewFromContentSelection', { dir = here() })
+    with_title('ZkNewFromContentSelection', { dir = root })
   end, 'Note avec la sélection pour contenu')
   map('x', '<leader>zi', ":'<,'>ZkInsertLinkAtSelection<cr>", 'Lier la sélection à une note')
   map('n', '<leader>zi', '<cmd>ZkInsertLink<cr>', 'Insérer un lien vers une note')
