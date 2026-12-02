@@ -21,7 +21,15 @@ return {
       require('mini.ai').setup { n_lines = 500 }
 
       -- Surround : saiw) ajoute, sd' supprime, sr)' remplace.  `:help mini.surround`
-      require('mini.surround').setup()
+      -- c = `code`, C = bloc ```, pour éviter la touche morte ` de l'azerty.
+      -- respect_selection_type : en visuel ligne (V), l'entourage va sur des lignes séparées.
+      require('mini.surround').setup {
+        respect_selection_type = true,
+        custom_surroundings = {
+          c = { input = { '`().-()`' }, output = { left = '`', right = '`' } },
+          C = { input = { '```\n().-()\n```' }, output = { left = '```', right = '```' } },
+        },
+      }
 
       -- Statusline : mode, branche git, diagnostics, fichier, position ligne:colonne
       local statusline = require 'mini.statusline'
