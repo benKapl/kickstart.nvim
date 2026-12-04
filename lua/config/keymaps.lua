@@ -12,6 +12,10 @@ map('n', '<leader>q', vim.diagnostic.setloclist, { desc = 'Diagnostics dans la l
 -- Sortie du mode terminal (:terminal) ; <C-\><C-n> fonctionne aussi
 map('t', '<Esc><Esc>', '<C-\\><C-n>', { desc = 'Quitter le mode terminal' })
 
+-- <C-c> = Échap en insertion : sinon pas d'InsertLeave, pas d'abréviations, et l'insertion
+-- en bloc (<C-q> puis I/A) n'est pas recopiée sur les autres lignes (`:help i_CTRL-C`)
+map('i', '<C-c>', '<Esc>', { desc = 'Quitter le mode insertion (comme Échap)' })
+
 -- Navigation entre fenêtres nvim (<C-h/j/k/l>) : gérée par tuios-nvim-navigator (lua/plugins/tuios.lua),
 -- qui bascule sur le pane tuios adjacent au bord de l'écran.
 
