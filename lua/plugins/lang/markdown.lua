@@ -31,8 +31,31 @@ local function set_task_state(c)
   vim.api.nvim_set_current_line(new)
 end
 
+-- Une teinte par niveau (palette ayu-dark) : fond = teinte mêlée au fond de l'éditeur, texte = teinte vive en gras
+local heading_palette = {
+  { fg = '#FF8F40', bg = '#422B20' }, -- H1 orange
+  { fg = '#59C2FF', bg = '#1E374A' }, -- H2 bleu
+  { fg = '#AAD94C', bg = '#2F3C23' }, -- H3 vert
+  { fg = '#D2A6FF', bg = '#38314A' }, -- H4 violet
+  { fg = '#E6B450', bg = '#3D3424' }, -- H5 jaune
+  { fg = '#95E6CB', bg = '#2B3F3F' }, -- H6 cyan
+}
+
+local function heading_colors()
+  for i, c in ipairs(heading_palette) do
+    vim.api.nvim_set_hl(0, 'RenderMarkdownH' .. i .. 'Bg', { bg = c.bg, fg = c.fg, bold = true })
+    vim.api.nvim_set_hl(0, 'RenderMarkdownH' .. i, { fg = c.fg, bold = true })
+    vim.api.nvim_set_hl(0, '@markup.heading.' .. i .. '.markdown', { fg = c.fg, bold = true })
+  end
+end
+
 return {
   'MeanderingProgrammer/render-markdown.nvim',
+  init = function()
+    heading_colors()
+    -- redéfini à chaque `:colorscheme` pour survivre au changement de thème
+    vim.api.nvim_create_autocmd('ColorScheme', { callback = heading_colors })
+  end,
   ft = { 'markdown' },
   dependencies = { 'nvim-treesitter/nvim-treesitter', 'nvim-tree/nvim-web-devicons' },
   ---@module 'render-markdown'
@@ -42,14 +65,17 @@ return {
 
     completions = { lsp = { enabled = true } },
 
+    -- Hiérarchie par la largeur du fond, la bordure et la marge (pas de taille de police en terminal).
+    -- Listes = une valeur par niveau, le dernier élément vaut pour les suivants. Couleurs : heading_colors().
     heading = {
-      position = 'inline', -- icône à gauche (défaut: 'overlay')
-      width = 'block', -- le fond couvre le texte, pas toute la ligne
+      sign = false, -- rien dans la gouttière
+      icons = {}, -- pas de pastille de niveau
+      width = { 'full', 'full', 'block' }, -- H1-H2 : toute la ligne ; H3+ : le texte seul
+      border = { true, false }, -- barres ▄ / ▀ autour du H1 seulement
+      border_virtual = true,
+      left_margin = { 0, 0, 2, 4, 6, 6 },
       left_pad = 1,
       right_pad = 2,
-      border = true, -- barres ▄ / ▀ autour des titres
-      border_virtual = true,
-      icons = { '󰲡 ', '󰲣 ', '󰲥 ', '󰲧 ', '󰲩 ', '󰲫 ' },
     },
 
     code = {
@@ -71,7 +97,7 @@ return {
 
     pipe_table = { preset = 'round' }, -- coins arrondis ('heavy' et 'double' existent aussi)
 
-    indent = { enabled = true }, -- indente le contenu sous chaque titre
+    indent = { enabled = true, icon = '' }, -- indente le contenu sous chaque titre, sans barre ▎
 
     anti_conceal = { enabled = true }, -- montre la source sur la ligne du curseur
   },
