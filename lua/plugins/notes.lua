@@ -15,7 +15,7 @@ local function with_title(cmd, opts)
   end)
 end
 
--- Ouvre la note datée du jour dans <carnet>/<subdir> (journal, todo), en la créant si besoin.
+-- Ouvre la note datée du jour dans <carnet>/<subdir> (0-timestamps/daily, todo), en la créant si besoin.
 -- `zk new --no-input -p` renvoie le chemin de la note existante sans la toucher, sinon la crée
 -- selon le groupe de .zk/config.toml (même nom de fichier et template que `zk daily`).
 local function open_today(subdir)
@@ -44,7 +44,7 @@ end
 
 -- Choisit un dossier du carnet (picker snacks via vim.ui.select), relatif à la racine.
 -- Exclus : config, file d'attente, PJ, timestamps (créés par <leader>zd et les groupes zk).
-local excluded_dirs = { '.zk', 'old', 'attachments', '.scratch', '0-timestamps', 'journal', 'todo', 'meetings' }
+local excluded_dirs = { '.zk', 'old', 'attachments', '.scratch', '0-timestamps', 'todo' }
 local function pick_dir(root, prompt, cb)
   local cmd = { 'fd', '-t', 'd', '--base-directory', root }
   for _, d in ipairs(excluded_dirs) do
@@ -152,9 +152,9 @@ return {
       desc = 'Nouvelle note dans un dossier',
     },
     -- Ouvrir une note, par zone de la structure PARA + stuff
-    { '<leader>zee', notes_in { excludeHrefs = { '0-timestamps', '4-archives', 'journal', 'todo', 'meetings' } }, desc = 'Toutes (sans timestamps ni archives)' },
+    { '<leader>zee', notes_in { excludeHrefs = { '0-timestamps', '4-archives', 'todo' } }, desc = 'Toutes (sans timestamps ni archives)' },
     { '<leader>zea', notes_in { hrefs = { '4-archives' } }, desc = 'Archives' },
-    { '<leader>zem', notes_in { hrefs = { '0-timestamps/meetings', 'meetings' } }, desc = 'Meetings' },
+    { '<leader>zem', notes_in { hrefs = { '0-timestamps/meetings' } }, desc = 'Meetings' },
     { '<leader>zer', notes_in { hrefs = { '3-ressources' } }, desc = 'Ressources' },
     { '<leader>zes', notes_in { hrefs = { 'stuff' } }, desc = 'Stuff (personnes, organisations, médias, adresses)' },
     { '<leader>zep', notes_in { hrefs = { '1-projets' } }, desc = 'Projets' },
@@ -165,7 +165,7 @@ return {
     {
       '<leader>zd',
       function()
-        open_today 'journal'
+        open_today '0-timestamps/daily'
       end,
       desc = 'Daily du jour',
     },
