@@ -15,22 +15,39 @@ local function with_title(cmd, opts)
   end)
 end
 
--- Ouvre la note datée du jour dans <carnet>/<subdir> (0-timestamps/daily, todo), en la créant si besoin.
--- `zk new --no-input -p` renvoie le chemin de la note existante sans la toucher, sinon la crée
--- selon le groupe de .zk/config.toml (même nom de fichier et template que `zk daily`).
-local function open_today(subdir)
+-- Ouvre la daily d'une date (texte libre passé à `date -d` : tomorrow, "next monday" ; vide = aujourd'hui),
+-- en la créant si besoin. `zk new --no-input -p` renvoie le chemin de la note existante sans la toucher,
+-- sinon la crée selon le groupe de .zk/config.toml (même nom de fichier et template que `zk daily`).
+-- `heading` : ligne sur laquelle placer le curseur (ex. '## TODO').
+local function open_daily(when, heading)
   local root = vim.env.ZK_NOTEBOOK_DIR or require('zk.util').notebook_root(vim.fn.expand '%:p:h')
   if not root then
     vim.notify('zk : carnet introuvable ($ZK_NOTEBOOK_DIR non défini)', vim.log.levels.ERROR)
     return
   end
-  local res = vim.system({ 'zk', 'new', '--no-input', '--print-path', '--notebook-dir', root, vim.fs.joinpath(root, subdir) }, { text = true }):wait()
+  local cmd = { 'zk', 'new', '--no-input', '--print-path', '--notebook-dir', root }
+  if when and when ~= '' then -- sans date, zk garde l'heure réelle dans le frontmatter
+    local d = vim.system({ 'date', '-d', when, '+%Y-%m-%d' }, { text = true }):wait()
+    if d.code ~= 0 then
+      vim.notify('Date invalide : ' .. when, vim.log.levels.ERROR)
+      return
+    end
+    vim.list_extend(cmd, { '--date', vim.trim(d.stdout) })
+  end
+  table.insert(cmd, vim.fs.joinpath(root, '0-timestamps/daily'))
+  local res = vim.system(cmd, { text = true }):wait()
   local path = vim.trim(res.stdout or '')
   if res.code ~= 0 or path == '' then
     vim.notify('zk new a échoué :\n' .. (res.stderr or ''), vim.log.levels.ERROR)
     return
   end
   vim.cmd.edit(vim.fn.fnameescape(path))
+  if heading then
+    local line = vim.fn.search('\\V\\^' .. vim.fn.escape(heading, '\\') .. '\\$', 'cw')
+    if line > 0 then
+      vim.cmd 'normal! zt'
+    end
+  end
 end
 
 -- Racine du carnet : $ZK_NOTEBOOK_DIR, sinon le carnet du buffer courant
@@ -44,7 +61,7 @@ end
 
 -- Choisit un dossier du carnet (picker snacks via vim.ui.select), relatif à la racine.
 -- Exclus : config, file d'attente, PJ, timestamps (créés par <leader>zd et les groupes zk).
-local excluded_dirs = { '.zk', 'old', 'attachments', '.scratch', '0-timestamps', 'todo' }
+local excluded_dirs = { '.zk', 'old', 'attachments', '.scratch', '0-timestamps' }
 local function pick_dir(root, prompt, cb)
   local cmd = { 'fd', '-t', 'd', '--base-directory', root }
   for _, d in ipairs(excluded_dirs) do
@@ -97,7 +114,7 @@ local function notebook_keymaps(buf)
   end
   -- Les notes créées depuis une sélection vont à la racine du carnet (inbox). Créer depuis
   -- un dossier de timestamps ferait appliquer par zk le groupe du dossier (nom de fichier daté
-  -- imbriqué, template meeting/todo). Les notes datées passent par <leader>zd / <leader>zt.
+  -- imbriqué, template daily/meeting). Les daily passent par <leader>zd / <leader>zt.
   -- Déplacements (<leader>zm, <leader>zD) : toujours par .zk/bin/mv.sh (ADR 0001).
   local root = require('zk.util').notebook_root(vim.api.nvim_buf_get_name(buf))
 
@@ -152,7 +169,7 @@ return {
       desc = 'Nouvelle note dans un dossier',
     },
     -- Ouvrir une note, par zone de la structure PARA + stuff
-    { '<leader>zee', notes_in { excludeHrefs = { '0-timestamps', '4-archives', 'todo' } }, desc = 'Toutes (sans timestamps ni archives)' },
+    { '<leader>zee', notes_in { excludeHrefs = { '0-timestamps', '4-archives' } }, desc = 'Toutes (sans timestamps ni archives)' },
     { '<leader>zea', notes_in { hrefs = { '4-archives' } }, desc = 'Archives' },
     { '<leader>zem', notes_in { hrefs = { '0-timestamps/meetings' } }, desc = 'Meetings' },
     { '<leader>zer', notes_in { hrefs = { '3-ressources' } }, desc = 'Ressources' },
@@ -165,16 +182,20 @@ return {
     {
       '<leader>zd',
       function()
-        open_today '0-timestamps/daily'
+        vim.ui.input({ prompt = 'Daily du (vide = aujourd\'hui) : ' }, function(when)
+          if when then
+            open_daily(when)
+          end
+        end)
       end,
-      desc = 'Daily du jour',
+      desc = 'Daily à une date',
     },
     {
       '<leader>zt',
       function()
-        open_today 'todo'
+        open_daily(nil, '## TODO')
       end,
-      desc = 'Todo du jour',
+      desc = 'TODO du jour (daily)',
     },
     {
       '<leader>zf',
