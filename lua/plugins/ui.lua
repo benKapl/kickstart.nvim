@@ -65,6 +65,7 @@ return {
         { '<leader>R', group = 'Requêtes HTTP (rest)' },
         { '<leader>d', group = 'Base de données', mode = { 'n', 'x' } },
         { '<leader>z', group = 'Notes zk', mode = { 'n', 'x' } },
+        { '<leader>zc', group = 'Changer la note (titre, date, dossier)' },
         { '<leader>.', group = 'Session' },
       },
     },
