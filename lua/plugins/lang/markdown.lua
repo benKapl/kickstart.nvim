@@ -101,8 +101,8 @@ return {
       width = { 'full', 'full', 'block' }, -- H1-H2 : toute la ligne ; H3+ : le texte seul
       border = { true, false }, -- barres ▄ / ▀ autour du H1 seulement
       border_virtual = true,
-      left_margin = { 0, 0, 2, 4, 6, 6 },
-      left_pad = 1,
+      left_margin = 0, -- le titre (et son fond) commence pile à l'indentation de sa section
+      left_pad = 0,
       right_pad = 2,
     },
 
@@ -125,7 +125,8 @@ return {
 
     pipe_table = { preset = 'round' }, -- coins arrondis ('heavy' et 'double' existent aussi)
 
-    indent = { enabled = true, icon = '' }, -- indente le contenu sous chaque titre, sans barre ▎
+    -- indente le contenu sous chaque titre, sans barre ▎ : H1-H2 au bord, puis 2 colonnes par niveau
+    indent = { enabled = true, icon = '', skip_level = 2 },
 
     anti_conceal = { enabled = true }, -- montre la source sur la ligne du curseur
   },
