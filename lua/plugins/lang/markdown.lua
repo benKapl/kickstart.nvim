@@ -31,6 +31,26 @@ local function set_task_state(c)
   vim.api.nvim_set_current_line(new)
 end
 
+-- Pas de retour à la ligne visuel tant que le rendu est actif : Neovim calcule le wrap sur le texte réel,
+-- donc le chemin caché des liens [[chemin|titre]] couperait la ligne trop tôt.
+-- Pas via `win_options` de render-markdown : le plugin passe en état « non rendu » dès que la vue est
+-- décalée à droite (leftcol > 0), il remettrait wrap, ce qui ramène la vue à gauche, rendu, nowrap… :
+-- clignotement en boucle. Ici wrap suit seulement l'activation globale (<leader>tm).
+-- `vim.wo[win][0]` = :setlocal, ne touche que le buffer markdown affiché dans la fenêtre.
+local function sync_wrap(win)
+  local buf = vim.api.nvim_win_get_buf(win)
+  if vim.bo[buf].filetype == 'markdown' then
+    vim.wo[win][0].wrap = not require('render-markdown').get()
+  end
+end
+
+local function toggle_render()
+  require('render-markdown').toggle()
+  for _, win in ipairs(vim.api.nvim_list_wins()) do
+    sync_wrap(win)
+  end
+end
+
 -- Une teinte par niveau (palette ayu-dark) : fond = teinte mêlée au fond de l'éditeur, texte = teinte vive en gras
 local heading_palette = {
   { fg = '#FF8F40', bg = '#422B20' }, -- H1 orange
@@ -55,6 +75,14 @@ return {
     heading_colors()
     -- redéfini à chaque `:colorscheme` pour survivre au changement de thème
     vim.api.nvim_create_autocmd('ColorScheme', { callback = heading_colors })
+    -- markdown ouvert alors que le rendu est déjà actif : nowrap aussi
+    vim.api.nvim_create_autocmd('BufWinEnter', {
+      callback = function()
+        if package.loaded['render-markdown'] then
+          sync_wrap(vim.api.nvim_get_current_win())
+        end
+      end,
+    })
   end,
   ft = { 'markdown' },
   dependencies = { 'nvim-treesitter/nvim-treesitter', 'nvim-tree/nvim-web-devicons' },
@@ -102,7 +130,7 @@ return {
     anti_conceal = { enabled = true }, -- montre la source sur la ligne du curseur
   },
   keys = {
-    { '<leader>tm', '<cmd>RenderMarkdown toggle<cr>', ft = 'markdown', desc = 'Rendu Markdown on/off' },
+    { '<leader>tm', toggle_render, ft = 'markdown', desc = 'Rendu Markdown on/off' },
     { '<leader>tM', mermaid_pane, ft = 'markdown', desc = 'Diagrammes Mermaid (pane tuios)' },
     { '<leader>mx', function() set_task_state 'x' end, ft = 'markdown', desc = 'Tâche DONE [x]' },
     { '<leader>m-', function() set_task_state '-' end, ft = 'markdown', desc = 'Tâche en cours [-]' },
