@@ -6,6 +6,15 @@ local map = vim.keymap.set
 -- Échap efface le surlignage de recherche
 map('n', '<Esc>', '<cmd>nohlsearch<CR>')
 
+-- Déplacement par ligne affichée (gj/gk) sur les lignes wrappées. Avec un compteur (5j, 12k),
+-- on garde le déplacement par ligne réelle, cohérent avec relativenumber.
+for _, keys in ipairs({ { 'j', '<Down>' }, { 'k', '<Up>' } }) do
+  local motion = keys[1]
+  for _, lhs in ipairs(keys) do
+    map({ 'n', 'x' }, lhs, "v:count == 0 ? 'g" .. motion .. "' : '" .. motion .. "'", { expr = true, silent = true })
+  end
+end
+
 -- Diagnostics du buffer dans la location list
 map('n', '<leader>q', vim.diagnostic.setloclist, { desc = 'Diagnostics dans la location list' })
 
