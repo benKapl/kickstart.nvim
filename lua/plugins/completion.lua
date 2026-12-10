@@ -1,7 +1,7 @@
 -- Complétion : blink.cmp (LSP, chemins, snippets) + LuaSnip.
 -- Doc : https://cmp.saghen.dev
 --
--- Preset 'enter' : <CR> accepte, <C-n>/<C-p> ou flèches naviguent, <C-space> ouvre le menu ou la doc,
+-- Preset 'enter' : <CR> accepte (sauf en markdown : <S-CR>), <C-n>/<C-p> ou flèches naviguent, <C-space> ouvre le menu ou la doc,
 -- <C-e> ferme, <Tab>/<S-Tab> sautent entre les champs d'un snippet, <C-k> affiche la signature.
 
 return {
@@ -33,7 +33,19 @@ return {
   --- @module 'blink.cmp'
   --- @type blink.cmp.Config
   opts = {
-    keymap = { preset = 'enter' },
+    keymap = {
+      preset = 'enter',
+      -- En markdown, Entrée fait un vrai retour à la ligne ; Shift+Entrée valide la suggestion
+      ['<CR>'] = {
+        function(cmp)
+          if vim.bo.filetype ~= 'markdown' then
+            return cmp.accept()
+          end
+        end,
+        'fallback',
+      },
+      ['<S-CR>'] = { 'accept', 'fallback' },
+    },
     appearance = { nerd_font_variant = 'mono' },
     completion = {
       documentation = { auto_show = true, auto_show_delay_ms = 300 },

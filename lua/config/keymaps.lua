@@ -15,6 +15,11 @@ for _, keys in ipairs({ { 'j', '<Down>' }, { 'k', '<Up>' } }) do
   end
 end
 
+-- Point d'annulation après chaque ponctuation : `u` annule phrase par phrase, pas toute l'insertion
+for _, c in ipairs({ ',', '.', '!', '?', ';', ':' }) do
+  map('i', c, c .. '<C-g>u')
+end
+
 -- Diagnostics du buffer dans la location list
 map('n', '<leader>q', vim.diagnostic.setloclist, { desc = 'Diagnostics dans la location list' })
 
