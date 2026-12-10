@@ -90,7 +90,7 @@ return {
     {
       '<leader>/',
       function()
-        Snacks.picker.grep()
+        Snacks.picker.grep({ hidden = true }) -- inclut les dotfiles (.gitlab-ci.yml…)
       end,
       desc = 'Grep dans le projet',
     },
