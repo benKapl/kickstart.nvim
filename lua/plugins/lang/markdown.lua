@@ -83,6 +83,15 @@ return {
         end
       end,
     })
+    -- Pliage par section : un titre replie tout jusqu'au titre suivant de même niveau (nœuds `section` de Treesitter)
+    vim.api.nvim_create_autocmd('FileType', {
+      pattern = 'markdown',
+      callback = function()
+        vim.wo[0][0].foldmethod = 'expr'
+        vim.wo[0][0].foldexpr = 'v:lua.vim.treesitter.foldexpr()'
+        vim.wo[0][0].foldlevel = 99 -- tout ouvert à l'ouverture
+      end,
+    })
   end,
   ft = { 'markdown' },
   dependencies = { 'nvim-treesitter/nvim-treesitter', 'nvim-tree/nvim-web-devicons' },
