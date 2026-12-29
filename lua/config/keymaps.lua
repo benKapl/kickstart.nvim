@@ -36,6 +36,10 @@ map('i', '<C-c>', '<Esc>', { desc = 'Quitter le mode insertion (comme Échap)' }
 -- Navigation vers le fichier précédent
 map('n', '<leader>bb', '<cmd>e #<CR>', { desc = 'Fichier précédent (alternate)' })
 
+-- Dossier de travail (:pwd) de l'onglet : ouvre la ligne de commande sur `:tcd `, il reste à taper le dossier
+-- (<Tab> complète). Les autres onglets gardent le leur. Pour le dossier global : `:cd`.
+map('n', '<leader>cd', ':tcd ', { desc = "Changer le dossier de travail de l'onglet" })
+
 -- Onglets (tabs). Passer de l'un à l'autre : gt / gT, ou 3gt pour le 3ᵉ.
 map('n', '<leader>Tn', '<cmd>tabnew<CR>', { desc = 'Nouvel onglet' })
 map('n', '<leader>Ts', '<cmd>tab split<CR>', { desc = 'Buffer courant dans un nouvel onglet' })

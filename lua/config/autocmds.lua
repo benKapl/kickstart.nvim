@@ -1,5 +1,19 @@
 -- Autocommandes et comportement au démarrage.
 
+-- `nvim dossier/` : se placer dans ce dossier, sinon pickers, grep et terminal partent du dossier du shell.
+-- Une seule fois, au lancement. Ensuite : <leader>cd, ou ` dans oil.
+if vim.fn.argc() == 1 and vim.fn.isdirectory(vim.fn.argv(0)) == 1 then
+  local dir = vim.fn.fnamemodify(vim.fn.argv(0), ':p') -- absolu dès maintenant, avant qu'oil ne prenne la main
+  vim.api.nvim_create_autocmd('VimEnter', {
+    desc = 'cd dans le dossier passé en argument',
+    group = vim.api.nvim_create_augroup('config-cd-argument', { clear = true }),
+    once = true,
+    callback = function()
+      vim.api.nvim_set_current_dir(dir)
+    end,
+  })
+end
+
 -- Surligne brièvement le texte copié
 vim.api.nvim_create_autocmd('TextYankPost', {
   desc = 'Surligner le texte copié',

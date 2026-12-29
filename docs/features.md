@@ -88,6 +88,11 @@ Oil affiche un dossier comme un buffer texte : renommer = éditer la ligne, supp
 coller dans un autre dossier, `:w` applique. `<leader>o` (ou `-`) ouvre le dossier du fichier courant, `<leader>O` le
 dossier de travail. Dans oil : `g.` fichiers cachés (visibles par défaut), `<C-v>` / `<C-s>` split, `g?` aide.
 
+**Dossier de travail** (`:pwd`, d'où partent pickers, grep et terminal) : `nvim dossier/` s'y place au lancement.
+Ensuite, ouvrir un fichier ou un dossier ne le change pas ; `<leader>cd` demande le nouveau dossier (`:tcd `, `<Tab>`
+complète), pour l'onglet courant seulement : un onglet par projet, chacun avec son dossier.
+Un nouvel onglet hérite du dossier de l'onglet d'où il est ouvert. `:cd` change le dossier global.
+
 ## LSP
 
 `lua/plugins/lsp.lua` + `lsp/<serveur>.lua`, raccourcis sous `gr…` (posés quand un serveur s'attache).
