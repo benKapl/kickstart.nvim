@@ -144,19 +144,6 @@ Deux couches séparées, sans plugin de liaison :
 Ouvrir un autre fichier directement en split : `<C-s>` / `<C-h>` dans un picker ou l'explorer.
 Onglets nvim sous `<leader>T…`, `gt` / `gT` pour passer de l'un à l'autre.
 
-## Ouvrir un fichier depuis un autre pane (`e`)
-
-Le premier nvim lancé dans une session tuios écoute sur un socket nommé d'après la session
-(`lua/config/autocmds.lua`). Depuis n'importe quel autre pane de la même session :
-
-```sh
-e src/app.ts          # ouvre le fichier dans ce nvim et lui donne le focus
-e                     # sans argument : lance un nvim normal
-```
-
-S'il n'y a pas de nvim dans la session, ou hors tuios, `e` lance simplement nvim.
-Script : `bin/e` (à mettre dans le PATH, voir README).
-
 ## Édition de texte
 
 `lua/plugins/editing.lua` :

@@ -18,12 +18,6 @@ git clone git@github.com:benKapl/kickstart.nvim.git ~/.config/nvim
 nvim   # lazy.nvim installe les plugins, mason installe les serveurs LSP
 ```
 
-Commande `e` (ouvrir un fichier dans le nvim de la session tuios) : ajouter à `~/.bashrc`
-
-```sh
-export PATH="$HOME/.config/nvim/bin:$PATH"
-```
-
 ## Organisation
 
 ```
@@ -31,7 +25,7 @@ init.lua                 point d'entrée : charge lua/config/*
 lua/config/
   options.lua            options vim, leader, presse-papiers
   keymaps.lua            keymaps globales
-  autocmds.lua           autocommandes, socket serveur par session tuios
+  autocmds.lua           autocommandes
   lazy.lua               bootstrap de lazy.nvim
 lua/plugins/             un fichier par domaine (chaque fichier commence par son rôle et le lien de sa doc)
   ui.lua                 thème, bordure du pane actif, which-key, todo-comments, noice (cmdline)
@@ -47,7 +41,6 @@ lua/plugins/             un fichier par domaine (chaque fichier commence par son
   oil.lua                oil : dossier éditable comme un buffer, ouvre `nvim .` et `:e dossier/`
   lang/                  plugins propres à un langage (go, http, markdown)
 lsp/                     réglages par serveur LSP, fusionnés avec ceux de nvim-lspconfig
-bin/e                    ouvre des fichiers dans le nvim de la session tuios
 docs/                    documentation et notes de décision
 ```
 
