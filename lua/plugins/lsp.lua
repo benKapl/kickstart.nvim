@@ -7,26 +7,28 @@
 
 -- Serveurs démarrés automatiquement (noms nvim-lspconfig)
 local servers = {
-  'vtsls', -- TypeScript / JavaScript (même moteur que VS Code et Zed)
+  'bashls',
   'eslint',
-  'lua_ls',
   'gopls', -- binaire fourni par la toolchain Go (~/go/bin), pas par mason
   'jsonls',
+  'lua_ls',
+  'nixd', -- binaire fourni par nix, absent de mason
+  'vtsls', -- TypeScript / JavaScript (même moteur que VS Code et Zed)
   'yamlls',
-  'bashls',
 }
 
 -- Outils installés par mason. ts_ls reste installé, mais n'est plus démarré (remplacé par vtsls).
 local mason_tools = {
-  'vtsls',
-  'ts_ls',
-  'eslint',
-  'lua_ls',
-  'jsonls',
-  'yamlls',
   'bashls',
-  'stylua',
+  'eslint',
+  'jsonls',
+  'lua_ls',
+  'nixfmt', -- formatteur officiel
   'prettierd',
+  'stylua',
+  'ts_ls',
+  'vtsls',
+  'yamlls',
 }
 
 -- Keymaps posées sur chaque buffer où un serveur s'attache.

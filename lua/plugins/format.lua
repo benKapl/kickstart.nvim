@@ -64,16 +64,17 @@ return {
       return { timeout_ms = 500, lsp_format = 'fallback' }
     end,
     formatters_by_ft = {
-      lua = { 'stylua' },
-      go = { 'goimports' }, -- gofmt + tri des imports (binaire dans ~/go/bin)
-      javascript = { 'prettierd', 'prettier', stop_after_first = true },
-      typescript = { 'prettierd', 'prettier', stop_after_first = true },
-      javascriptreact = { 'prettierd', 'prettier', stop_after_first = true },
-      typescriptreact = { 'prettierd', 'prettier', stop_after_first = true },
-      json = { 'prettierd', 'prettier', stop_after_first = true },
       css = { 'prettierd', 'prettier', stop_after_first = true },
+      go = { 'goimports' }, -- gofmt + tri des imports (binaire dans ~/go/bin)
       html = { 'prettierd', 'prettier', stop_after_first = true },
+      javascript = { 'prettierd', 'prettier', stop_after_first = true },
+      javascriptreact = { 'prettierd', 'prettier', stop_after_first = true },
+      json = { 'prettierd', 'prettier', stop_after_first = true },
+      lua = { 'stylua' },
       markdown = { 'prettierd', 'prettier', stop_after_first = true },
+      nix = { 'nixfmt' },
+      typescript = { 'prettierd', 'prettier', stop_after_first = true },
+      typescriptreact = { 'prettierd', 'prettier', stop_after_first = true },
       yaml = { 'prettierd', 'prettier', stop_after_first = true },
     },
   },
