@@ -34,3 +34,15 @@ vim.api.nvim_create_autocmd({ 'WinEnter', 'BufEnter', 'WinLeave' }, {
     end
   end,
 })
+
+-- Pliage des fichiers nix selon l'arbre Treesitter (attrsets, listes, let, fonctions…)
+vim.api.nvim_create_autocmd('FileType', {
+  desc = 'pliage Treesitter pour nix',
+  group = vim.api.nvim_create_augroup('config-nix-fold', { clear = true }),
+  pattern = 'nix',
+  callback = function()
+    vim.wo[0][0].foldmethod = 'expr'
+    vim.wo[0][0].foldexpr = 'v:lua.vim.treesitter.foldexpr()'
+    vim.wo[0][0].foldlevel = 99 -- tout ouvert à l'ouverture
+  end,
+})
